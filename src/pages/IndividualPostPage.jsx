@@ -1,12 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect , useContext } from 'react';
+import { AuthContext } from '../AuthContext';
 import { useParams, Link } from 'react-router';
 
 function IndividualPostPage() { 
+  const { user } = useContext(AuthContext);
   const { postId } = useParams();
   const [post, setPost] = useState(null);
   const [author, setAuthor] = useState(null);
   const[comments, setComments] = useState([]);
-  const[name, setName] = useState('');
   const[newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -46,18 +47,22 @@ function IndividualPostPage() {
     function handleSubmit(event) {
         event.preventDefault();
 
-        if (name == '' || newComment == '') {
-            alert('Please fill in both fields before submitting your comment.');
-            return;
-        }
+        if (!user) {
+    alert('Please log in to comment.');
+    return;
+}
 
+if (newComment.trim() === '') {
+    return;
+}
         fetch(`https://jsonplaceholder.typicode.com/posts/${postId}/comments`, {
             method: 'POST',
-            body: JSON.stringify({
-                postId: postId,
-                name: name,
-                email: 'guest@example.com',
-                body: newComment
+        body: JSON.stringify({
+    postId: postId,
+    name: user.username,
+    email: user.email || 'guest@example.com',
+    body: newComment.trim()
+
             }),
             headers: {
                 'Content-type': 'application/json; charset=UTF-8',
@@ -67,14 +72,11 @@ function IndividualPostPage() {
         .then(data => {
             console.log(data);
             setComments([...comments, data]);
-            setName('');
             setNewComment('');
         });
     }
 
 
-
-    
   if (!post) {
     return <p>Loading...</p>;
 
@@ -82,9 +84,7 @@ function IndividualPostPage() {
   if (error) {
     return <p>Error: {error.message}</p>;
   }
-  if(!post) {
-    return <p>Loading...</p>;
-  }
+
   return (
     <main className="main-content">
       <h2>{post.title}</h2>
@@ -93,21 +93,19 @@ function IndividualPostPage() {
 
       
       <h3>Leave a Comments</h3>
-      <form onSubmit={handleSubmit}>
-        <input
-            type="text"
-            placeholder="Your Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-        />
+    
+        {user ? (
+        <form onSubmit = {handleSubmit}>
         <textarea
             placeholder="Your Comment"
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
         />
         <button type="submit">Submit</button>
-
-      </form>
+        </form>
+        ) : (
+        <p> Please log in to leave a comment.</p>
+        )}
       <h3>Comments</h3>
 
     

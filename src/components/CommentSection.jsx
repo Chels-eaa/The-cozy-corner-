@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState,useContext } from 'react';
+import { AuthContext } from '../AuthContext';
 
 function CommentSection() {
+  const { user } = useContext(AuthContext);
   const [comments, setComments] = useState([
+
     {
       id: 1,
       name: 'Alex',
@@ -25,7 +28,7 @@ function CommentSection() {
 
     const newComment = {
       id: Date.now(),
-      name: 'Guest',
+      name: user ? user.username || 'Guest' : 'Guest',
       text: commentText.trim(),
     };
 
