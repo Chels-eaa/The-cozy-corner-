@@ -1,25 +1,30 @@
-import {Link} from 'react-router';
-import {useContext} from 'react';
-import { AuthContext } from '../AuthContext';   
+import { Link } from 'react-router';
+import { useContext } from 'react';
+import { AuthContext } from '../AuthContext';
 
 function HomePage() {
+  const { user } = useContext(AuthContext);
 
-    const { user } = useContext(AuthContext);
+  return (
+    <section className="home-hero">
+      <p className="eyebrow">WELCOME TO THE COZY CORNER</p>
+      <h1>A little space for stories and inspiration</h1>
+      <p>
+        Discover insightful articles and engaging content. Read the latest
+        posts, then log in to join the conversation in the comments.
+      </p>
+      <div className="cta-buttons">
+        <Link to="/posts" className="btn btn-primary">Explore Blog</Link>
+        {user ? (
+          <span className="btn btn-outline">Hi, {user.username}</span>
+        ) : (
+          <Link to="/login" className="btn btn-outline">Login</Link>
+        )}
+      </div>
+    </section>
+  );
+}
 
-    return (
-        <section className="home-page">
-            <h1>Welcome to my  Blog</h1>
-            <p>Discover insightful articles and engaging content.</p>
-            {user ? (
-                <p>Welcome back, {user.username}!</p>
-            ) : (
-                <p>
-                    <Link to="/login">Log in</Link> or <Link to="/register">Register</Link> to join the conversation.
-                </p>
-            )}
-        </section>
-    );
-}       
 export default HomePage;
             
 
